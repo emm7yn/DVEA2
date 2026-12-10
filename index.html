@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RideBuddy+</title>
+  <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    @font-face {
+      font-family: "Neue Haas Grotesk Display";
+      src: url("./NeueHaasGroteskDisplay-ExtraLight.woff2") format("woff2");
+      font-weight: 200;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Neue Haas Grotesk Display";
+      src: url("./NeueHaasGroteskDisplay-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    .ridebuddy-page {
+      margin: 0;
+      font-family: "Neue Haas Grotesk Display", Arial, sans-serif;
+      font-weight: 400;
+    }
+
+    .ridebuddy-header {
+      padding: 1.5rem 1rem 0.75rem;
+      text-align: center;
+    }
+
+    .ridebuddy-title {
+      margin: 0;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 200;
+      line-height: 1;
+    }
+
+    #gear {
+      display: block;
+      width: min(100%, 72rem);
+      height: clamp(280px, 54vh, 620px);
+      margin-inline: auto;
+    }
+
+    #gear-controls {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      width: min(calc(100% - 2rem), 48rem);
+      margin: 1rem auto 2rem;
+      text-align: center;
+    }
+
+    #gear-controls .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    #gear-controls .control-label {
+      font-weight: 700;
+    }
+
+    #gear-controls button,
+    #gear #ar-button {
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 0.6rem 1rem;
+      border: 1px solid #242424;
+      border-radius: 999px;
+      background-color: #fff;
+      color: #181818;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #gear-controls button {
+      position: static;
+    }
+
+    #gear-controls button:hover:not(:disabled),
+    #gear #ar-button:hover {
+      background-color: #181818;
+      color: #fff;
+    }
+
+    #gear-controls button:focus-visible,
+    #gear #ar-button:focus-visible {
+      outline: 2px solid #181818;
+      outline-offset: 3px;
+    }
+
+    #gear-controls button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    #gear-status {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    #gear-status:empty {
+      display: none;
+    }
+  </style>
+</head>
+<body class="ridebuddy-page">
+  <header class="ridebuddy-header">
+    <h1 class="ridebuddy-title">RideBuddy+</h1>
+  </header>
+
+  <main>
+    <model-viewer
+      id="gear"
+      src="DVE FINAL ANIMATION.glb"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      camera-controls
+      tone-mapping="neutral"
+      poster="poster.png"
+      shadow-intensity="1.27"
+      animation-name="LOGO(CADFF678-4B43-4B7A-85CC-2FCD9E5B2065)Action.001"
+      shadow-softness="0.48"
+      exposure="0.42"
+      camera-orbit="-1253deg 2.755deg 0.3515m"
+      field-of-view="30deg"
+    >
+      <div class="progress-bar hide" slot="progress-bar">
+        <div class="update-bar"></div>
+      </div>
+
+      <button type="button" slot="ar-button" id="ar-button">
+        View in your space
+      </button>
+
+      <div id="ar-prompt">
+        <img src="https://modelviewer.dev/shared-assets/icons/hand.png" alt="">
+      </div>
+    </model-viewer>
+
+    <div id="gear-controls">
+      <div class="control-row" role="group" aria-labelledby="view-label">
+        <span class="control-label" id="view-label">View</span>
+        <button type="button" data-orbit="-1255deg 82.33deg 0.3515m" disabled>Back</button>
+        <button type="button" data-orbit="-1166deg 83.2deg 0.3515m" disabled>Side</button>
+        <button type="button" data-orbit="-1074deg 87.91deg 0.3515m" disabled>Front</button>
+        <button type="button" data-orbit="-1253deg 2.755deg 0.3515m" disabled>Top</button>
+      </div>
+
+      <div class="control-row" role="group" aria-labelledby="variant-label">
+        <span class="control-label" id="variant-label">Variant</span>
+        <button type="button" data-variant="V1" disabled>01</button>
+        <button type="button" data-variant="V2" disabled>02</button>
+        <button type="button" data-variant="V3" disabled>03</button>
+      </div>
+
+      <div class="control-row" role="group" aria-labelledby="animation-label">
+        <span class="control-label" id="animation-label">Animation</span>
+        <button
+          type="button"
+          id="default1Btn"
+          data-animation="LOGO(CADFF678-4B43-4B7A-85CC-2FCD9E5B2065)Action.001"
+          disabled
+        >
+          Play Animation 01
+        </button>
+        <button type="button" id="default2Btn" data-animation="pivot backAction" disabled>
+          Play Animation 02
+        </button>
+        <button type="button" id="pauseBtn" disabled>Pause Animation</button>
+      </div>
+
+      <p id="gear-status" role="status">Loading the 3D viewer…</p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const viewer = document.getElementById('gear');
+      const controls = document.getElementById('gear-controls');
+      const status = document.getElementById('gear-status');
+      const buttons = controls.querySelectorAll('button');
+
+      function setControlsEnabled(enabled) {
+        buttons.forEach((button) => {
+          button.disabled = !enabled;
+        });
+      }
+
+      function handleModelLoad() {
+        setControlsEnabled(true);
+        status.textContent = '';
+      }
+
+      function findName(names, requestedName) {
+        return names.find((name) => name === requestedName)
+          ?? names.find((name) => name.trim() === requestedName);
+      }
+
+      viewer.addEventListener('load', handleModelLoad);
+
+      viewer.addEventListener('error', () => {
+        setControlsEnabled(false);
+        status.textContent = `Could not load ${viewer.getAttribute('src')}. Check the file path and the browser console.`;
+      });
+
+      controls.querySelectorAll('[data-orbit]').forEach((button) => {
+        button.addEventListener('click', () => {
+          viewer.cameraOrbit = button.dataset.orbit;
+          status.textContent = `Camera view: ${button.textContent.trim()}.`;
+        });
+      });
+
+      controls.querySelectorAll('[data-variant]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const requestedName = button.dataset.variant;
+          const names = viewer.availableVariants;
+          const name = findName(names, requestedName);
+
+          if (name === undefined) {
+            status.textContent = `Variant "${requestedName}" was not found. Available variants: ${JSON.stringify(names)}.`;
+            return;
+          }
+
+          viewer.variantName = name;
+          status.textContent = `Variant ${button.textContent.trim()} selected.`;
+        });
+      });
+
+      controls.querySelectorAll('[data-animation]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const requestedName = button.dataset.animation;
+          const names = viewer.availableAnimations;
+          const name = findName(names, requestedName);
+
+          if (name === undefined) {
+            status.textContent = `Animation "${requestedName}" was not found. Available animations: ${JSON.stringify(names)}.`;
+            return;
+          }
+
+          viewer.pause();
+          viewer.animationName = name;
+          viewer.play();
+          status.textContent = `${button.textContent.trim().replace('Play ', 'Playing ')}.`;
+        });
+      });
+
+      document.getElementById('pauseBtn').addEventListener('click', () => {
+        viewer.pause();
+        status.textContent = 'Animation paused.';
+      });
+
+      const moduleScript = document.createElement('script');
+      moduleScript.type = 'module';
+      moduleScript.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js';
+
+      moduleScript.addEventListener('error', () => {
+        status.textContent = 'Could not load the 3D viewer library. Check the browser console.';
+      });
+
+      document.head.appendChild(moduleScript);
+
+      customElements.whenDefined('model-viewer').then(() => {
+        if (viewer.loaded) {
+          handleModelLoad();
+        } else if (status.textContent === 'Loading the 3D viewer…') {
+          status.textContent = 'Loading the GLB file…';
+        }
+      });
+    })();
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>
